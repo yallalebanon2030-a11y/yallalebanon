@@ -70,6 +70,7 @@ nav a:hover,nav a:focus-visible{background:var(--red);outline:none}
 .note{font-size:13px;color:var(--mute);margin:-8px 0 18px}
 /* cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.card[hidden]{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s;text-align:start;padding:0;color:inherit;font:inherit}
 .card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.12)}
 .thumb{height:150px;position:relative;display:grid;place-items:center}
@@ -243,12 +244,12 @@ $("chips").innerHTML = Object.entries(CATS).map(([k,v])=>`<button class="chip" d
 
 function renderNews(){
   const q = $("q").value.trim();
-  const list = NEWS.map((n,i)=>({...n,i})).filter(n=>L(n)===lang&&(filter==="all"||n.cat===filter)&&(!q||(n.title+n.sum+n.text).includes(q)));
+  const list = NEWS.map((n,i)=>({...n,i})).filter(n=>(filter==="all"||n.cat===filter)&&(!q||(n.title+n.sum+n.text).includes(q)));
   document.querySelectorAll("[data-f]").forEach(b=>b.textContent=(lang==="en"?CATS_EN:CATS)[b.dataset.f]);
-  $("grid").innerHTML = list.length ? list.map(n=>`<button class="card" data-i="${n.i}" dir="${L(n)==="en"?"ltr":"rtl"}" lang="${L(n)}">
+  const shown = list.filter(n=>L(n)===lang).length;
+  $("grid").innerHTML = (shown ? "" : `<div class="empty">${lang==="en"?"No news yet.":"لا توجد أخبار مطابقة."}</div>`) + list.map(n=>`<button class="card" data-i="${n.i}"${L(n)===lang?"":" hidden"} dir="${L(n)==="en"?"ltr":"rtl"}" lang="${L(n)}">
     <div class="thumb" style="background:${BG[n.cat]}">${n.img?`<img src="${esc(n.img)}" alt="" style="object-position:${esc(n.pos||"50% 20%")}">`:ICON[n.cat]}<span class="tag ${TAGCLS[n.cat]}">${catName(n)}</span></div>
-    <div class="body"><h3>${esc(n.title)}</h3><p>${esc(n.sum)}</p><div class="meta"><span>${esc(n.date)}</span><span>${L(n)==="en"?"Read more →":"اقرأ المزيد ←"}</span></div></div></button>`).join("")
-  : `<div class="empty">${lang==="en"?"No news yet.":"لا توجد أخبار مطابقة."}</div>`;
+    <div class="body"><h3>${esc(n.title)}</h3><p>${esc(n.sum)}</p><div class="meta"><span>${esc(n.date)}</span><span>${L(n)==="en"?"Read more →":"اقرأ المزيد ←"}</span></div></div></button>`).join("");
 }
 renderNews();
 
