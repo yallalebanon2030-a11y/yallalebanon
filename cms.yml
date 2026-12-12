@@ -24,6 +24,13 @@ collections:
             summary: "{{fields.title}}"
             fields:
               - { label: العنوان, name: title, widget: string }
+              - label: اللغة
+                name: lang
+                widget: select
+                default: ar
+                options:
+                  - { label: عربي, value: ar }
+                  - { label: English, value: en }
               - label: القسم
                 name: cat
                 widget: select

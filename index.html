@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>يلا لبنان | أخبار رياضية</title><meta name="description" content="يلا لبنان: أخبار الرياضة اللبنانية أولاً بأول، أخبار اللاعبين اللبنانيين والدوري اللبناني ومنتخب لبنان.">
+<title>يلا لبنان | أخبار رياضية</title>
+<meta name="description" content="يلا لبنان: أخبار الرياضة اللبنانية أولاً بأول، أخبار اللاعبين اللبنانيين والدوري اللبناني ومنتخب لبنان.">
 <meta property="og:title" content="يلا لبنان | أخبار رياضية">
 <meta property="og:description" content="أخبار اللاعبين اللبنانيين والدوري اللبناني ومنتخب لبنان.">
 <meta property="og:image" content="https://yallalebanonsports.com/logo.png">
@@ -197,14 +198,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <section class="band follow">
   <div class="wrap">
-    <div class="who"><img src="logo.png" alt="شعار يلا لبنان"><div><h2>تابعونا على إنستغرام</h2><p>كل الأخبار أولاً بأول على صفحة @yallalebanon2
-    030</p></div></div>
+    <div class="who"><img src="logo.png" alt="شعار يلا لبنان"><div><h2>تابعونا على إنستغرام</h2><p>كل الأخبار أولاً بأول على صفحة @yallalebanon2030</p></div></div>
     <a class="btn" href="https://www.instagram.com/yallalebanon2030/" target="_blank" rel="noopener">@yallalebanon2030 ←</a>
   </div>
 </section>
 </main>
-instagram.com/yallalebanon2030
-<footer><div class="wrap"><span>© يلا لبنان — أخبار الرياضة اللبنانية</span><span>instagram.com/yallalebanon</span></div></footer>
+
+<footer><div class="wrap"><span>© يلا لبنان — أخبار الرياضة اللبنانية</span><span>instagram.com/yallalebanon2030</span></div></footer>
 
 <dialog id="dlg"><button class="x" id="close" aria-label="إغلاق">×</button><div id="art"></div></dialog>
 
@@ -226,23 +226,29 @@ const ICON0 = {
 const BG = new Proxy(BG0,{get:(o,k)=>o[k]||o.players}), ICON = new Proxy(ICON0,{get:(o,k)=>o[k]||o.players});
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let filter = "all";
+let lang = "ar";
+const L = n => n.lang==="en" ? "en" : "ar";
+const CATS_EN = {all:"All",players:"Players",league:"League",national:"National team"};
+const catName = n => L(n)==="en" ? CATS_EN[n.cat] : CATS[n.cat];
 const $ = id => document.getElementById(id);
 
-const top = NEWS[0] || {cat:"players",title:"يلا لبنان",sum:"أخبار الرياضة اللبنانية: اللاعبين، الدوري والمنتخب."};
+const topI = NEWS.findIndex(n=>L(n)==="ar");
+const top = NEWS[topI] || {cat:"players",title:"يلا لبنان",sum:"أخبار الرياضة اللبنانية: اللاعبين، الدوري والمنتخب."};
 $("lead").innerHTML = `<span class="tag ${TAGCLS[top.cat]}">${CATS[top.cat]||""} · الخبر الرئيسي</span>
  <h1>${esc(top.title)}</h1><p>${esc(top.sum)}</p>
- ${NEWS.length?`<button class="btn" data-i="0">اقرأ الخبر</button>`:""}`;
-$("tick").textContent = NEWS.map(n=>n.title).join("   •   ");
+ ${topI>-1?`<button class="btn" data-i="${topI}">اقرأ الخبر</button>`:""}`;
+$("tick").textContent = NEWS.filter(n=>L(n)==="ar").map(n=>n.title).join("   •   ");
 
-$("chips").innerHTML = Object.entries(CATS).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filter}">${v}</button>`).join("");
+$("chips").innerHTML = Object.entries(CATS).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filter}">${v}</button>`).join("") + `<span style="flex:1"></span><button class="chip" data-lang="ar" aria-pressed="true">عربي</button><button class="chip" data-lang="en" aria-pressed="false" lang="en">English</button>`;
 
 function renderNews(){
   const q = $("q").value.trim();
-  const list = NEWS.map((n,i)=>({...n,i})).filter(n=>(filter==="all"||n.cat===filter)&&(!q||(n.title+n.sum+n.text).includes(q)));
-  $("grid").innerHTML = list.length ? list.map(n=>`<button class="card" data-i="${n.i}">
-    <div class="thumb" style="background:${BG[n.cat]}">${n.img?`<img src="${esc(n.img)}" alt="" style="object-position:${esc(n.pos||"50% 20%")}">`:ICON[n.cat]}<span class="tag ${TAGCLS[n.cat]}">${CATS[n.cat]}</span></div>
-    <div class="body"><h3>${esc(n.title)}</h3><p>${esc(n.sum)}</p><div class="meta"><span>${esc(n.date)}</span><span>اقرأ المزيد ←</span></div></div></button>`).join("")
-  : `<div class="empty">لا توجد أخبار مطابقة.</div>`;
+  const list = NEWS.map((n,i)=>({...n,i})).filter(n=>L(n)===lang&&(filter==="all"||n.cat===filter)&&(!q||(n.title+n.sum+n.text).includes(q)));
+  document.querySelectorAll("[data-f]").forEach(b=>b.textContent=(lang==="en"?CATS_EN:CATS)[b.dataset.f]);
+  $("grid").innerHTML = list.length ? list.map(n=>`<button class="card" data-i="${n.i}" dir="${L(n)==="en"?"ltr":"rtl"}" lang="${L(n)}">
+    <div class="thumb" style="background:${BG[n.cat]}">${n.img?`<img src="${esc(n.img)}" alt="" style="object-position:${esc(n.pos||"50% 20%")}">`:ICON[n.cat]}<span class="tag ${TAGCLS[n.cat]}">${catName(n)}</span></div>
+    <div class="body"><h3>${esc(n.title)}</h3><p>${esc(n.sum)}</p><div class="meta"><span>${esc(n.date)}</span><span>${L(n)==="en"?"Read more →":"اقرأ المزيد ←"}</span></div></div></button>`).join("")
+  : `<div class="empty">${lang==="en"?"No news yet.":"لا توجد أخبار مطابقة."}</div>`;
 }
 renderNews();
 
@@ -263,13 +269,16 @@ if(!FIXTURES.length) document.querySelector('nav a[href="#national"]').hidden = 
 
 function openArt(i){
   const n = NEWS[i];
+  $("dlg").dir = L(n)==="en" ? "ltr" : "rtl"; $("dlg").lang = L(n);
   $("art").innerHTML = `<div class="thumb ${n.img?"big":""}" style="background:${BG[n.cat]}">${n.img?`<img src="${esc(n.img)}" alt="" style="object-position:${esc(n.pos||"50% 20%")}">`:ICON[n.cat]}</div>
-   <div class="dlg-h"><span class="tag ${TAGCLS[n.cat]}">${CATS[n.cat]} · ${esc(n.date)}</span><h2>${esc(n.title)}</h2></div>
+   <div class="dlg-h"><span class="tag ${TAGCLS[n.cat]}">${catName(n)} · ${esc(n.date)}</span><h2>${esc(n.title)}</h2></div>
    <div class="dlg-b">${esc(n.text)}</div>`;
   const d=$("dlg"); if(d.showModal) d.showModal(); else d.setAttribute("open","");
 }
 document.addEventListener("click",e=>{
   const c=e.target.closest("[data-i]"); if(c){openArt(+c.dataset.i);return}
+  const lg=e.target.closest("[data-lang]");
+  if(lg){lang=lg.dataset.lang;document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b===lg));renderNews();return}
   const f=e.target.closest("[data-f]");
   if(f){filter=f.dataset.f;document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===f));renderNews();return}
   const g=e.target.closest("[data-go]");
