@@ -1,0 +1,85 @@
+# لوحة تحكم يلا لبنان
+# الريبو على GitHub
+backend:
+  name: github
+  repo: yallalebanon2030-a11y/yallalebanon
+  branch: main
+
+locale: ar
+media_folder: images
+public_folder: images
+
+collections:
+  - name: content
+    label: محتوى الموقع
+    editor: { preview: false }
+    files:
+      - name: news
+        label: الأخبار
+        file: news.json
+        fields:
+          - label: الأخبار
+            name: items
+            widget: list
+            add_to_top: true
+            summary: "{{fields.title}}"
+            fields:
+              - { label: العنوان, name: title, widget: string }
+              - label: القسم
+                name: cat
+                widget: select
+                default: players
+                options:
+                  - { label: اللاعبين, value: players }
+                  - { label: الدوري, value: league }
+                  - { label: المنتخب, value: national }
+              - { label: التاريخ, name: date, widget: string, hint: "مثلاً: 12 كانون الأول" }
+              - { label: الصورة, name: img, widget: image, required: false }
+              - { label: ملخص قصير, name: sum, widget: text }
+              - { label: نص الخبر كامل, name: text, widget: text }
+      - name: players
+        label: نجوم تحت الضوء
+        file: players.json
+        fields:
+          - label: اللاعبين
+            name: items
+            widget: list
+            add_to_top: true
+            summary: "{{fields.name}}"
+            fields:
+              - { label: الاسم, name: name, widget: string }
+              - { label: المركز, name: role, widget: string, required: false }
+              - { label: النادي, name: club, widget: string, required: false }
+              - { label: الصورة, name: img, widget: image, required: false }
+              - label: الأرقام
+                name: stats
+                widget: list
+                required: false
+                fields:
+                  - { label: الرقم, name: value, widget: string }
+                  - { label: الوصف, name: label, widget: string, hint: "مثلاً: مباراة، هدف" }
+      - name: league
+        label: ترتيب الدوري
+        file: league.json
+        fields:
+          - label: الفرق
+            name: items
+            widget: list
+            summary: "{{fields.team}}"
+            fields:
+              - { label: الفريق, name: team, widget: string }
+              - { label: لعب, name: played, widget: number }
+              - { label: فاز, name: won, widget: number }
+              - { label: تعادل, name: drawn, widget: number }
+              - { label: خسر, name: lost, widget: number }
+      - name: fixtures
+        label: مباريات المنتخب
+        file: fixtures.json
+        fields:
+          - label: المباريات
+            name: items
+            widget: list
+            fields:
+              - { label: الفريق الأول, name: a, widget: string }
+              - { label: الفريق الثاني, name: b, widget: string }
+              - { label: الموعد / البطولة, name: when, widget: string }

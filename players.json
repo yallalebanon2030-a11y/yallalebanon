@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "name": "حسين شكرون",
+   "img": "chakroun.jpg",
+   "pos": "50% 10%",
+   "stats": [
+    {
+     "value": "11",
+     "label": "مباراة"
+    },
+    {
+     "value": "7",
+     "label": "أساسي"
+    },
+    {
+     "value": "2",
+     "label": "مساهمة تهديفية"
+    }
+   ]
+  },
+  {
+   "name": "ليوناردو فرح شاهين",
+   "role": "مهاجم",
+   "club": "IK Oddevold",
+   "img": "leonardo.jpg",
+   "stats": [
+    {
+     "value": "31",
+     "label": "مباراة"
+    },
+    {
+     "value": "20",
+     "label": "هدف"
+    },
+    {
+     "value": "1",
+     "label": "تمريرة حاسمة"
+    }
+   ]
+  }
+ ]
+}
