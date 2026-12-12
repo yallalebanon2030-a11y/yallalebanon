@@ -5,7 +5,6 @@ backend:
   repo: yallalebanon2030-a11y/yallalebanon
   branch: main
 
-locale: ar
 media_folder: images
 public_folder: images
 
